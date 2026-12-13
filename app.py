@@ -1,7 +1,11 @@
+import os
 import json
 from flask import Flask, render_template, request, jsonify
 
-app = Flask(__name__)
+# Настраиваем пути к папкам templates и static
+app = Flask(__name__, 
+            template_folder=os.path.abspath('templates'), 
+            static_folder=os.path.abspath('static'))
 
 # Загружаем базу мемов
 with open("memes.json", "r", encoding="utf-8") as f:
@@ -36,4 +40,6 @@ def match():
     return jsonify({"matched": False, "score": 0.0})
 
 if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0", port=5000)
+    # Render сам передает нужный порт через переменную окружения PORT
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
