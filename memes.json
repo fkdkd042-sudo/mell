@@ -1,0 +1,29 @@
+[
+  {
+    "id": "mama_ptica",
+    "label": "Мама птица",
+    "file": "mama_ptica.mp4",
+    "reaction": "mama_ptica_reaction.png", 
+    "triggers": [
+      "птиц", "мама", "птенец", "корми", "мелстрой мам"
+    ]
+  },
+  {
+    "id": "bogaty",
+    "label": "Я пиздец богатый",
+    "file": "ya_pizdec_bogaty.mp4",
+    "reaction": "bogaty_reaction.png",
+    "triggers": [
+      "богат", "миллион", "деньг", "бабк", "бабл", "дорог", "машина", "квартир"
+    ]
+  },
+  {
+    "id": "fog",
+    "label": "Фог ты наш",
+    "file": "fog.mp4",
+    "reaction": "fog_reaction.png",
+    "triggers": [
+      "фог", "туман", "фоги"
+    ]
+  }
+]

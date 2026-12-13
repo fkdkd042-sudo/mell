@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Вопрос для Mellstroy</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Segoe UI', Tahoma, sans-serif;
+    background-color: #0f1014; color: #fff;
+    display: flex; justify-content: center; align-items: center;
+    min-height: 100vh; overflow: hidden;
+  }
+  .stream-container {
+    width: 100%; max-width: 600px; height: 100vh;
+    display: flex; flex-direction: column; position: relative;
+    background: radial-gradient(circle at center, #1a1a24 0%, #0f1014 100%);
+    overflow: hidden; z-index: 1;
+  }
+  /* Падающие Мелстрои */
+  .falling-bg {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: -1; opacity: 0.15;
+  }
+  .falling-item {
+    position: absolute; top: -100px; width: 60px;
+    background-image: url('/static/mellstroy-head.png'); 
+    background-size: contain; background-repeat: no-repeat;
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-100px) rotate(0deg); }
+    100% { transform: translateY(110vh) rotate(360deg); }
+  }
+  .header {
+    text-align: center; padding: 20px 0; font-size: 24px;
+    font-weight: bold; text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+    letter-spacing: 2px; z-index: 2;
+  }
+  .header span { color: #a855f7; text-shadow: 0 0 10px #a855f7; }
+  .video-wrapper {
+    flex: 1; display: flex; flex-direction: column; justify-content: center;
+    align-items: center; position: relative; padding: 0 20px; z-index: 2;
+  }
+  #bot-reply {
+    display: none; font-size: 22px; font-weight: bold; color: #fff;
+    text-align: center; margin-bottom: 20px;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+    animation: fadeIn 0.5s ease-in-out;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  #player {
+    width: 100%; max-height: 55vh; border-radius: 12px; display: none;
+    object-fit: contain; box-shadow: 0 0 20px rgba(0,0,0,0.8);
+  }
+  .placeholder { text-align: center; color: #666; font-style: italic; font-size: 18px; }
+  .chat-overlay {
+    padding: 20px; background: linear-gradient(to top, #0f1014 60%, transparent);
+    position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center;
+  }
+  #reaction-image {
+    display: none; max-height: 80px; border-radius: 8px; margin-bottom: 10px;
+    box-shadow: 0 0 15px rgba(168, 85, 247, 0.5); animation: popIn 0.3s ease-out;
+  }
+  @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .instruction-text {
+    text-align: center; font-size: 15px; color: #ccc; margin-bottom: 12px;
+    text-shadow: 0 1px 3px #000; font-weight: 500;
+  }
+  form {
+    display: flex; gap: 8px; background: rgba(30, 30, 40, 0.8); padding: 6px;
+    border-radius: 20px; border: 1px solid #333; backdrop-filter: blur(10px);
+    transition: border-color 0.3s; width: 100%; max-width: 500px;
+  }
+  form:focus-within { border-color: #a855f7; box-shadow: 0 0 10px rgba(168, 85, 247, 0.3); }
+  input {
+    flex: 1; background: transparent; border: none; color: #fff;
+    font-size: 16px; padding: 10px 15px; outline: none;
+  }
+  input::placeholder { color: #888; }
+  button {
+    background: #a855f7; border: none; border-radius: 14px; padding: 0 20px;
+    color: white; font-size: 16px; cursor: pointer; transition: background 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  button:hover { background: #9333ea; }
+  #status {
+    text-align: center; font-size: 13px; color: #a855f7; margin-top: 10px;
+    min-height: 18px; font-weight: 500;
+  }
+</style>
+</head>
+<body>
+<div class="stream-container">
+  <div class="falling-bg" id="falling-bg"></div>
+  <div class="header"><span>MELLSTROY</span></div>
+  <div class="video-wrapper">
+    <div id="bot-reply"></div>
+    <div id="placeholder" class="placeholder">Здесь появится мем...</div>
+    <video id="player" controls playsinline preload="metadata"></video>
+  </div>
+  <div class="chat-overlay">
+    <img id="reaction-image" src="" alt="Реакция" />
+    <div class="instruction-text">Говори слова, связанные с Мелстроем, или задавай вопросы</div>
+    <form id="form">
+      <input id="input" type="text" placeholder="Напиши сюда..." autocomplete="off" />
+      <button type="submit">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+      </button>
+    </form>
+    <div id="status"></div>
+  </div>
+</div>
+<script>
+const fallingBg = document.getElementById('falling-bg');
+const numHeads = 15;
+for (let i = 0; i < numHeads; i++) {
+  const head = document.createElement('div');
+  head.classList.add('falling-item');
+  head.style.left = Math.random() * 100 + 'vw';
+  head.style.animationDuration = (Math.random() * 10 + 5) + 's';
+  head.style.animationDelay = (Math.random() * 5) + 's';
+  head.style.width = (Math.random() * 40 + 40) + 'px';
+  fallingBg.appendChild(head);
+}
+
+const form = document.getElementById('form');
+const input = document.getElementById('input');
+const status = document.getElementById('status');
+const player = document.getElementById('player');
+const placeholder = document.getElementById('placeholder');
+const botReply = document.getElementById('bot-reply');
+const reactionImg = document.getElementById('reaction-image');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+
+  player.pause();
+  player.style.display = 'none';
+  placeholder.style.display = 'none';
+  reactionImg.style.display = 'none';
+  
+  botReply.style.display = 'block';
+  botReply.textContent = 'Шо ты голова...';
+  status.textContent = 'Ищу мем...';
+
+  setTimeout(async () => {
+    try {
+      const res = await fetch('/api/match', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+      });
+      const data = await res.json();
+
+      if (data.matched) {
+        player.src = `/static/memes/${data.file}`;
+        player.style.display = 'block';
+        await player.play().catch(() => {});
+        
+        if (data.reaction) {
+          reactionImg.src = `/static/memes/${data.reaction}`;
+          reactionImg.style.display = 'block';
+        }
+        status.textContent = `[${data.label}] · Совпадение: ${(data.score * 100).toFixed(0)}%`;
+      } else {
+        placeholder.style.display = 'block';
+        placeholder.textContent = 'Не понял вопрос. Попробуй переформулировать.';
+        status.textContent = 'Мем не найден';
+      }
+    } catch (err) {
+      status.textContent = 'Ошибка: ' + err.message;
+    }
+  }, 600);
+});
+</script>
+</body>
+</html>
